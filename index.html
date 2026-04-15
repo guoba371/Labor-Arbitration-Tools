@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深圳劳动仲裁赔偿计算器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4efe7;
+      --bg-soft: #fbf8f3;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: #fffdf8;
+      --text: #1e2430;
+      --text-soft: #566072;
+      --line: rgba(22, 33, 58, 0.12);
+      --brand: #0f766e;
+      --brand-strong: #0d5f58;
+      --accent: #b45309;
+      --danger: #c2410c;
+      --success: #0f766e;
+      --shadow: 0 24px 70px rgba(22, 33, 58, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max: 1280px;
+      --font-sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-serif: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+      --hero-bg:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.15), transparent 32%),
+        radial-gradient(circle at top right, rgba(180, 83, 9, 0.14), transparent 28%),
+        linear-gradient(135deg, #fbf7ef 0%, #f3ece3 48%, #f9f6f1 100%);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1418;
+      --bg-soft: #121c22;
+      --panel: rgba(14, 24, 30, 0.82);
+      --panel-strong: #101b21;
+      --text: #edf3f4;
+      --text-soft: #9cb0b6;
+      --line: rgba(215, 233, 238, 0.12);
+      --brand: #40c4b4;
+      --brand-strong: #74e3d7;
+      --accent: #f59e0b;
+      --danger: #fb923c;
+      --success: #34d399;
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      --hero-bg:
+        radial-gradient(circle at top left, rgba(64, 196, 180, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 24%),
+        linear-gradient(135deg, #132128 0%, #0c1317 45%, #152228 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0)),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .shell {
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .hero-wrap {
+      background: var(--hero-bg);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero-wrap::before,
+    .hero-wrap::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(10px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-wrap::before {
+      width: 320px;
+      height: 320px;
+      left: -120px;
+      top: -80px;
+      background: rgba(15, 118, 110, 0.14);
+    }
+
+    .hero-wrap::after {
+      width: 260px;
+      height: 260px;
+      right: -80px;
+      bottom: 18px;
+      background: rgba(180, 83, 9, 0.12);
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 72px;
+      padding: 10px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), #174d49);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.16rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ghost-btn,
+    .primary-btn,
+    .pill {
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .ghost-btn:hover,
+    .primary-btn:hover,
+    .pill:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+      border-color: transparent;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(15, 118, 110, 0.18);
+    }
+
+    .ghost-btn {
+      font-weight: 600;
+    }
+
+    .nav-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 0 0 16px;
+      scrollbar-width: none;
+    }
+
+    .nav-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      white-space: nowrap;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.36);
+      color: var(--text-soft);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      background: color-mix(in srgb, var(--brand) 15%, var(--panel-strong));
+      color: var(--brand);
+      border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    }
+
+    .hero {
+      padding: 34px 0 26px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: 34px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.4vw, 4rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 1rem;
+      max-width: 56ch;
+    }
+
+    .meta-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta-box {
+      background: color-mix(in srgb, var(--panel-strong) 78%, transparent);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .meta-box strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+
+    .meta-box span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    .hero-aside {
+      padding: 26px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .mini-kpi {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 16px 18px;
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+    }
+
+    .mini-kpi .label {
+      color: var(--text-soft);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .mini-kpi .value {
+      font-weight: 800;
+      font-size: 1.24rem;
+      color: var(--text);
+    }
+
+    .mini-kpi .note {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    main {
+      padding: 26px 0 54px;
+    }
+
+    section {
+      scroll-margin-top: 124px;
+      margin-bottom: 24px;
+    }
+
+    .section-card {
+      padding: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 8px 0 0;
+      color: var(--text-soft);
+      max-width: 60ch;
+    }
+
+    .tagline {
+      color: var(--brand);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-card,
+    .law-card,
+    .cause-card,
+    .result-card,
+    .summary-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+      padding: 18px;
+    }
+
+    .law-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .law-toggle {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 18px 20px;
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .law-toggle h3 {
+      margin: 0 0 6px;
+      font-size: 1.04rem;
+    }
+
+    .law-toggle .law-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+    }
+
+    .law-toggle .arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      color: var(--brand);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .law-card.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .law-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+      border-top: 1px solid transparent;
+    }
+
+    .law-card.open .law-body {
+      border-top-color: var(--line);
+    }
+
+    .law-body-inner {
+      padding: 18px 20px 20px;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+    }
+
+    .law-body-inner strong {
+      color: var(--text);
+    }
+
+    .law-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .law-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: color-mix(in srgb, var(--brand) 13%, var(--panel));
+      color: var(--brand);
+      font-weight: 700;
+      border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--line));
+    }
+
+    .rule-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rule-box {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+    }
+
+    .rule-box h3,
+    .cause-card h3,
+    .result-card h3,
+    .summary-card h3,
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.04rem;
+    }
+
+    .rule-box p,
+    .cause-card p,
+    .info-card p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+    }
+
+    .basis {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .case-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .case-check {
+      position: relative;
+    }
+
+    .case-check input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    .case-check span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+      color: var(--text-soft);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .case-check input:checked + span {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 16%, var(--panel)), color-mix(in srgb, var(--accent) 10%, var(--panel)));
+      border-color: color-mix(in srgb, var(--brand) 34%, var(--line));
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .causes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cause-card .formula {
+      margin: 12px 0;
+      font-family: "SFMono-Regular", ui-monospace, "Cascadia Mono", "Source Code Pro", Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: color-mix(in srgb, var(--bg-soft) 65%, transparent);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+    }
+
+    .notice {
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+      color: var(--text-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      grid-column: span 3;
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.span-4 {
+      grid-column: span 4;
+    }
+
+    .field.span-6 {
+      grid-column: span 6;
+    }
+
+    .field.span-12 {
+      grid-column: 1 / -1;
+    }
+
+    .field.hidden {
+      display: none;
+    }
+
+    .field label {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .field .hint {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-top: -3px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .toggle-option {
+      position: relative;
+    }
+
+    .toggle-option input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    .toggle-option span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+      color: var(--text-soft);
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-option input:checked + span {
+      color: var(--brand);
+      border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+      background: color-mix(in srgb, var(--brand) 13%, var(--panel));
+    }
+
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-card .big {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 6px 0 2px;
+      color: var(--brand);
+    }
+
+    .summary-card .muted {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+    }
+
+    .result-board {
+      display: grid;
+      gap: 14px;
+    }
+
+    .total-box {
+      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid color-mix(in srgb, var(--brand) 32%, var(--line));
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, var(--panel)), color-mix(in srgb, var(--accent) 8%, var(--panel)));
+    }
+
+    .total-box .title {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .total-box .number {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .total-box .sub {
+      margin-top: 8px;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .result-item {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+    }
+
+    .result-item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .result-item h4 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .result-item .amount {
+      font-weight: 900;
+      font-size: 1.08rem;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      display: grid;
+      gap: 8px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+
+    .result-meta strong {
+      color: var(--text);
+    }
+
+    .foot {
+      padding: 6px 0 34px;
+      color: var(--text-soft);
+      font-size: 0.86rem;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .search-panel {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
+      margin-bottom: 18px;
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-note {
+      margin-top: 10px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+
+    .search-results {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-result-item {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+    }
+
+    .search-result-item h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .search-result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .search-result-body {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    .search-empty {
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      color: var(--text-soft);
+      background: color-mix(in srgb, var(--panel-strong) 72%, transparent);
+    }
+
+    .source-item {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
+    }
+
+    .source-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      color: var(--text-soft);
+      background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
+    }
+
+    .chip.brand {
+      color: var(--brand);
+      border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+      background: color-mix(in srgb, var(--brand) 12%, var(--panel));
+    }
+
+    .copy-box {
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px dashed color-mix(in srgb, var(--brand) 40%, var(--line));
+      background: color-mix(in srgb, var(--brand) 8%, var(--panel));
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .calc-layout,
+      .grid-2,
+      .rule-strip,
+      .causes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-3,
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .field {
+        grid-column: span 6;
+      }
+
+      .field.span-4,
+      .field.span-6 {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(var(--max), calc(100% - 20px));
+      }
+
+      .topbar-inner {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .hero-card,
+      .hero-aside,
+      .section-card {
+        padding: 22px;
+      }
+
+      .meta-grid,
+      .grid-3,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .field,
+      .field.span-4,
+      .field.span-6 {
+        grid-column: 1 / -1;
+      }
+
+      .result-item-head,
+      .section-head {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .hero h1 {
+        font-size: 2.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">SZ</div>
+          <div class="brand-copy">
+            <div class="eyebrow">Labor Arbitration</div>
+            <div class="brand-title">深圳劳动仲裁赔偿计算器</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-btn" id="themeToggle" type="button">切换深色</button>
+          <button class="primary-btn" type="button" id="scrollToCalc">开始测算</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-wrap">
+      <div class="container hero">
+        <div class="nav-strip" id="navStrip">
+          <a class="nav-link active" href="#laws">法规通</a>
+          <a class="nav-link" href="#competition">竞业规则</a>
+          <a class="nav-link" href="#guide">案由说明</a>
+          <a class="nav-link" href="#calculator">计算器</a>
+          <a class="nav-link" href="#results">结果明细</a>
+        </div>
+
+        <div class="hero-grid">
+          <div class="card hero-card">
+            <div class="tagline">深圳劳动者可直接使用</div>
+            <h1>劳动仲裁赔偿<br>一页查法、一页测算</h1>
+            <p>
+              依据全国通用劳动规则、广东省现行规定、深圳经济特区条例与深圳竞业限制特别规则制作。
+              页面内可直接查看法规摘要、点击官方来源、勾选案由后实时生成赔偿明细。
+            </p>
+            <div class="meta-grid">
+              <div class="meta-box">
+                <strong>深圳最低工资 2520 元/月</strong>
+                <span>自 2025 年 3 月 1 日起执行，非全日制为 23.7 元/小时。</span>
+              </div>
+              <div class="meta-box">
+                <strong>深圳竞业补偿底线 50%</strong>
+                <span>按离职前 12 个月平均工资的 50% 按月支付，期限最长 2 年。</span>
+              </div>
+              <div class="meta-box">
+                <strong>广东高温津贴 300 元/月</strong>
+                <span>每年 6 月至 10 月适用，按天折算为 13.8 元/日。</span>
+              </div>
+              <div class="meta-box">
+                <strong>仲裁时效一般为 1 年</strong>
+                <span>拖欠工资在劳动关系存续期间不受该 1 年限制，终止后 1 年内申请。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hero-aside">
+            <div class="mini-kpi">
+              <div class="label">深圳 2024 年城镇单位就业人员年平均工资</div>
+              <div class="value">174,478 元/年</div>
+              <div class="note">折月均 14,539.83 元；经济补偿高工资封顶默认参考其 3 倍。</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="label">广东 2024 年城镇非私营单位年平均工资</div>
+              <div class="value">135,395 元/年</div>
+              <div class="note">折月均 11,282.92 元；工伤一次性伤残就业补助金默认参考该口径。</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="label">最新竞业限制司法规则</div>
+              <div class="value">2025-09-01 生效</div>
+              <div class="note">《最高人民法院关于审理劳动争议案件适用法律问题的解释（二）》已生效。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main class="container">
+      <section id="laws">
+        <div class="card section-card">
+          <div class="section-head">
+            <div>
+              <div class="tagline">模块 1</div>
+              <h2>劳动法规通</h2>
+              <p>按国家法律、司法解释、广东规定、深圳特区规则梳理。每条法规都可展开查看核心条款和官方链接。</p>
+            </div>
+          </div>
+          <div class="search-panel">
+            <div class="search-bar">
+              <input class="input" id="lawSearchInput" type="search" placeholder="搜索法规名称或关键词，如：竞业限制、律师费、年休假、管辖、工伤、高温津贴">
+              <button class="ghost-btn" type="button" id="clearLawSearch">清空搜索</button>
+            </div>
+            <div class="search-note">
+              可搜索法规名称、层级、核心条款和关键词。搜索结果会直接给出官方链接，未输入时默认显示完整法规库。
+            </div>
+          </div>
+          <div class="search-results" id="lawSearchResults"></div>
+          <div class="panel-stack" id="lawsContainer"></div>
+        </div>
+      </section>
+
+      <section id="competition">
+        <div class="card section-card">
+          <div class="section-head">
+            <div>
+              <div class="tagline">模块 2</div>
+              <h2>竞业限制专项规则</h2>
+              <p>本页优先按深圳经济特区特别规定展示，再补充国家规则与最新司法解释。涉及竞业限制时，先看主体适格，再看期限、范围、补偿和解除条件。</p>
+            </div>
+          </div>
+          <div class="rule-strip" id="competitionRules"></div>
+          <div class="notice" style="margin-top:16px;">
+            深圳口径重点：竞业补偿按月计算不得低于离职前 12 个月平均工资的 50%，期限最长 2 年。用人单位未按月支付时，劳动者可按深圳条例请求一次性支付并继续履行，或者通知解除协议；国家最新司法解释还要求竞业主体必须真实接触商业秘密或知识产权保密事项。
+          </div>
+        </div>
+      </section>
+
+      <section id="guide">
+        <div class="card section-card">
+          <div class="section-head">
+            <div>
+              <div class="tagline">模块 3 + 模块 4</div>
+              <h2>常见案由与计算标准</h2>
+              <p>先选案由，再看对应的计算公式、法条依据、工资基数说明和深圳适用备注。</p>
+            </div>
+          </div>
+          <div class="case-tags" id="caseSelector"></div>
+          <div class="causes-grid" id="causeGuide"></div>
+          <div class="grid-3" style="margin-top:18px;">
+            <div class="info-card">
+              <h3>N 如何计算</h3>
+              <p>按劳动合同法第 47 条：每满 1 年计 1 个月工资；6 个月以上不满 1 年按 1 年算；不满 6 个月按 0.5 个月工资算。页面按输入年月做整月估算。</p>
+            </div>
+            <div class="info-card">
+              <h3>月工资标准与封顶</h3>
+              <p>经济补偿与违法解除赔偿中的“月工资”，高工资情形默认参考深圳 2024 年月均工资 14,539.83 元的 3 倍封顶，且高工资劳动者补偿年限上限为 12 年。该口径可手动调整。</p>
+            </div>
+            <div class="info-card">
+              <h3>仲裁时效与深圳最低工资</h3>
+              <p>一般仲裁时效为 1 年；拖欠工资在劳动关系存续期间不受该限制，解除或终止后应在 1 年内提出。深圳最低工资自 2025 年 3 月 1 日起为 2520 元/月。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="calculator">
+        <div class="card section-card">
+          <div class="section-head">
+            <div>
+              <div class="tagline">模块 5</div>
+              <h2>智能赔偿金计算器</h2>
+              <p>支持多案由叠加测算。经济补偿、违法解除、未签书面合同、加班费、年休假、竞业补偿、高温津贴、停工留薪期工资、工伤一次性伤残就业补助金等可同时生成。</p>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <div class="panel-stack">
+              <div class="info-card">
+                <h3>仲裁案由选择</h3>
+                <div class="case-tags" id="calcCases"></div>
+              </div>
+
+              <div class="info-card">
+                <h3>基础信息</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="avgMonthlyWage">月平均工资（必填）</label>
+                    <input class="input calc-input" id="avgMonthlyWage" type="number" min="0" step="0.01" value="12000">
+                    <div class="hint">默认按近 12 个月税前月平均工资估算。</div>
+                  </div>
+                  <div class="field">
+                    <label for="entryMonth">入职年月</label>
+                    <input class="input calc-input" id="entryMonth" type="month" value="2021-03">
+                  </div>
+                  <div class="field">
+                    <label for="exitMonth">离职年月</label>
+                    <input class="input calc-input" id="exitMonth" type="month" value="2026-03">
+                  </div>
+                  <div class="field">
+                    <label for="serviceYears">工作年限（自动）</label>
+                    <input class="input" id="serviceYears" type="text" readonly value="-">
+                    <div class="hint">按输入年月整月估算，用于 N 的分段换算。</div>
+                  </div>
+
+                  <div class="field span-4">
+                    <label for="szAvgMonthlyWage">深圳封顶参考月均工资</label>
+                    <input class="input calc-input" id="szAvgMonthlyWage" type="number" min="0" step="0.01" value="14539.83">
+                    <div class="hint">依据深圳市统计局 2025-06-30 公布的 2024 年数据折算，可按最新办案口径修改。</div>
+                  </div>
+                  <div class="field span-4">
+                    <label for="gdAvgMonthlyWage">广东工伤参考月均工资</label>
+                    <input class="input calc-input" id="gdAvgMonthlyWage" type="number" min="0" step="0.01" value="11282.92">
+                    <div class="hint">依据广东省统计局 2025-06-20 公布的 2024 年数据折算。</div>
+                  </div>
+                  <div class="field span-4">
+                    <label for="payInLieu">合法解除是否含代通知金</label>
+                    <div class="toggle-row">
+                      <label class="toggle-option">
+                        <input class="calc-input" type="radio" name="payInLieu" value="yes">
+                        <span>N+1</span>
+                      </label>
+                      <label class="toggle-option">
+                        <input class="calc-input" type="radio" name="payInLieu" value="no" checked>
+                        <span>N</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <h3>扩展输入项</h3>
+                <div class="form-grid">
+                  <div class="field js-conditional" data-show-for="unsignedContract">
+                    <label for="unsignedMonths">未签书面合同月数</label>
+                    <input class="input calc-input" id="unsignedMonths" type="number" min="0" max="11" step="1" value="0">
+                    <div class="hint">法定上限按 11 个月计算。</div>
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="annualLeave">
+                    <label for="annualLeaveDays">未休年休假天数</label>
+                    <input class="input calc-input" id="annualLeaveDays" type="number" min="0" step="1" value="0">
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="weekdayOvertime">
+                    <label for="weekdayHours">平日加班小时</label>
+                    <input class="input calc-input" id="weekdayHours" type="number" min="0" step="0.5" value="0">
+                  </div>
+                  <div class="field js-conditional" data-show-for="weekdayOvertime">
+                    <label for="restdayHours">休息日加班小时</label>
+                    <input class="input calc-input" id="restdayHours" type="number" min="0" step="0.5" value="0">
+                  </div>
+                  <div class="field js-conditional" data-show-for="weekdayOvertime">
+                    <label for="holidayHours">法定节假日加班小时</label>
+                    <input class="input calc-input" id="holidayHours" type="number" min="0" step="0.5" value="0">
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="stopWork">
+                    <label for="stopWorkMonths">停工留薪期月数</label>
+                    <input class="input calc-input" id="stopWorkMonths" type="number" min="0" max="24" step="0.5" value="0">
+                    <div class="hint">广东口径最长 24 个月，由鉴定委员会确认。</div>
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="nonCompComp nonCompPenalty">
+                    <label for="nonCompSigned">是否签订竞业限制协议</label>
+                    <div class="toggle-row">
+                      <label class="toggle-option">
+                        <input class="calc-input" type="radio" name="nonCompSigned" value="yes" checked>
+                        <span>已签订</span>
+                      </label>
+                      <label class="toggle-option">
+                        <input class="calc-input" type="radio" name="nonCompSigned" value="no">
+                        <span>未签订</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="field js-conditional" data-show-for="nonCompComp nonCompPenalty">
+                    <label for="nonCompMonths">竞业限制月数</label>
+                    <input class="input calc-input" id="nonCompMonths" type="number" min="0" max="24" step="1" value="0">
+                  </div>
+                  <div class="field js-conditional" data-show-for="nonCompComp">
+                    <label for="nonCompPaidMonths">已支付竞业补偿月数</label>
+                    <input class="input calc-input" id="nonCompPaidMonths" type="number" min="0" max="24" step="1" value="0">
+                  </div>
+                  <div class="field js-conditional" data-show-for="nonCompPenalty">
+                    <label for="nonCompPenaltyAmount">约定违约金金额</label>
+                    <input class="input calc-input" id="nonCompPenaltyAmount" type="number" min="0" step="0.01" value="0">
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="arrears">
+                    <label for="arrearsAmount">克扣/拖欠工资金额</label>
+                    <input class="input calc-input" id="arrearsAmount" type="number" min="0" step="0.01" value="0">
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="illegalProbation">
+                    <label for="illegalProbationMonths">违法试用期月数</label>
+                    <input class="input calc-input" id="illegalProbationMonths" type="number" min="0" step="0.5" value="0">
+                  </div>
+                  <div class="field js-conditional" data-show-for="illegalProbation">
+                    <label for="probationBaseWage">试用期满月工资</label>
+                    <input class="input calc-input" id="probationBaseWage" type="number" min="0" step="0.01" value="12000">
+                    <div class="hint">劳动合同法第 83 条按试用期满月工资计算。</div>
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="highTemp">
+                    <label for="highTempMonths">高温津贴月数</label>
+                    <input class="input calc-input" id="highTempMonths" type="number" min="0" max="5" step="1" value="0">
+                    <div class="hint">广东通常为每年 6 至 10 月共 5 个月。</div>
+                  </div>
+
+                  <div class="field js-conditional" data-show-for="workInjury">
+                    <label for="injuryGrade">工伤伤残等级</label>
+                    <select class="select calc-input" id="injuryGrade">
+                      <option value="">未选择</option>
+                      <option value="5">五级</option>
+                      <option value="6">六级</option>
+                      <option value="7">七级</option>
+                      <option value="8">八级</option>
+                      <option value="9">九级</option>
+                      <option value="10">十级</option>
+                    </select>
+                  </div>
+                  <div class="field js-conditional" data-show-for="workInjury">
+                    <label for="injuryRelationEnded">是否解除/终止劳动关系</label>
+                    <div class="toggle-row">
+                      <label class="toggle-option">
+                        <input class="calc-input" type="radio" name="injuryRelationEnded" value="yes" checked>
+                        <span>是</span>
+                      </label>
+                      <label class="toggle-option">
+                        <input class="calc-input" type="radio" name="injuryRelationEnded" value="no">
+                        <span>否</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="field js-conditional" data-show-for="workInjury">
+                    <label for="workInjuryManualAmount">其他工伤待遇主张额</label>
+                    <input class="input calc-input" id="workInjuryManualAmount" type="number" min="0" step="0.01" value="0">
+                    <div class="hint">如已按伤残待遇、护理费等单独核算，可补充录入。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-stack">
+              <div class="info-card">
+                <h3>实时摘要</h3>
+                <div class="summary-grid">
+                  <div class="summary-card">
+                    <h3>经济补偿 N</h3>
+                    <div class="big" id="summaryN">¥0.00</div>
+                    <div class="muted" id="summaryNMeta">-</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>违法解除 2N</h3>
+                    <div class="big" id="summary2N">¥0.00</div>
+                    <div class="muted">2 × N</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>未签双倍工资</h3>
+                    <div class="big" id="summaryDouble">¥0.00</div>
+                    <div class="muted">上限 11 个月</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>竞业补偿总额</h3>
+                    <div class="big" id="summaryNonComp">¥0.00</div>
+                    <div class="muted">深圳最低补偿 50%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="total-box">
+                <div class="title">总可主张金额</div>
+                <div class="number" id="grandTotal">¥0.00</div>
+                <div class="sub" id="grandTotalNote">按已勾选案由汇总。</div>
+              </div>
+
+              <div class="copy-box">
+                <div style="font-weight:800; color:var(--text); margin-bottom:8px;">速览说明</div>
+                <div id="quickNarrative">请选择案由并填写数据，右侧会自动更新总额和明细。</div>
+                <div class="chip-row">
+                  <span class="chip brand">纯前端运行</span>
+                  <span class="chip">深圳优先口径</span>
+                  <span class="chip">可多案由叠加</span>
+                </div>
+              </div>
+
+              <button class="primary-btn" id="copySummary" type="button">复制测算摘要</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="results">
+        <div class="card section-card">
+          <div class="section-head">
+            <div>
+              <div class="tagline">模块 6</div>
+              <h2>赔偿明细展示</h2>
+              <p>逐项展示赔偿名称、计算依据、计算公式、结果、法条与深圳特别备注。仅统计已勾选且结果大于 0 的项目。</p>
+            </div>
+          </div>
+          <div class="result-board">
+            <div class="result-list" id="resultList"></div>
+            <div class="info-card">
+              <h3>口径提示</h3>
+              <p id="calculationNotice">本工具按现行公开法规做估算。经济补偿高工资封顶、工伤工资基数、加班事实认定、竞业违约金调减幅度等，仲裁中仍需结合证据、工资构成和当地最新办案口径具体判断。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card section-card">
+          <div class="section-head">
+            <div>
+              <div class="tagline">法规来源</div>
+              <h2>官方链接总览</h2>
+              <p>以下链接均来自中国人大网、中国政府网、最高人民法院、广东省政府及深圳市政府等官方站点或官方公报页面。</p>
+            </div>
+          </div>
+          <div class="source-list" id="sourceList"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="container foot">
+      页面测算日期参考：2026 年 4 月 4 日。深圳最低工资口径使用 2025 年 3 月 1 日起标准；竞业限制最新司法解释使用 2025 年 9 月 1 日起生效规则；深圳和广东平均工资参考各自 2025 年公布的 2024 年数据。若后续官方口径更新，可直接修改页面中的参考工资字段。
+    </div>
+  </div>
+
+  <script>
+    const laws = [
+      {
+        name: "中华人民共和国劳动争议调解仲裁法",
+        level: "法律",
+        applicable: "全国通用",
+        core: [
+          "劳动争议仲裁的一般时效为 1 年。",
+          "拖欠劳动报酬争议在劳动关系存续期间不受 1 年时效限制。",
+          "规定受案范围、管辖、终局裁决、裁决执行等程序规则。"
+        ],
+        highlights: "仲裁程序总纲，重点看第 2 条、第 21 条、第 27 条、第 47 条。",
+        link: "http://www.npc.gov.cn/c2986/c4488/201905/t20190523_48437.html",
+        notes: "按你提供的中国人大网入口替换，适合作为程序总入口。"
+      },
+      {
+        name: "中华人民共和国劳动法",
+        level: "法律",
+        applicable: "全国通用",
+        core: [
+          "劳动者工作时间、休息休假、工资、劳动安全卫生等基础规则来源。",
+          "加班工资法定倍率依据第 44 条。",
+          "工资应当以货币形式按月支付给劳动者本人。"
+        ],
+        highlights: "劳动权利义务基础依据，重点看第 44 条、第 50 条。",
+        link: "https://www.gov.cn/guoqing/2018-12/29/content_5353067.htm",
+        notes: "中国政府网国情库链接，稳定性相对更好。"
+      },
+      {
+        name: "中华人民共和国劳动合同法",
+        level: "法律",
+        applicable: "全国通用",
+        core: [
+          "规范劳动合同订立、履行、变更、解除和终止。",
+          "未签书面劳动合同可主张二倍工资。",
+          "经济补偿、违法解除赔偿金和竞业限制核心依据均在本法。"
+        ],
+        highlights: "重点关注第 10 条、第 19 条、第 23-24 条、第 47 条、第 82-83 条、第 87 条。",
+        link: "https://www.gov.cn/guoqing/2018-12/29/content_5353068.htm",
+        notes: "改为你提供的 gov.cn 页面。"
+      },
+      {
+        name: "中华人民共和国劳动合同法实施条例",
+        level: "行政法规",
+        applicable: "全国通用",
+        core: [
+          "细化劳动合同订立、继续履行、解除终止和经济补偿计算口径。",
+          "补充无固定期限合同、服务期、解除程序等实操规则。",
+          "是劳动合同法在仲裁实务中的重要配套依据。"
+        ],
+        highlights: "劳动合同法的细化操作规范，常与劳动合同法配合引用。",
+        link: "https://www.gov.cn/guoqing/2008-09/18/content_1089531.htm",
+        notes: "中国政府网国情库入口。"
+      },
+      {
+        name: "劳动人事争议仲裁办案规则（人社部令第33号）",
+        level: "部门规章",
+        applicable: "全国仲裁程序规则",
+        core: [
+          "统一劳动人事争议仲裁程序、送达、举证、庭审、裁决与调解规则。",
+          "深圳仲裁同样适用该国家层面的办案程序。",
+          "竞业限制、工资、解除赔偿等争议均适用该程序框架。"
+        ],
+        highlights: "全国仲裁办案操作规则，深圳适用。",
+        link: "https://www.gov.cn/zhengce/2022-08/31/content_5711323.htm",
+        notes: "中国政府网已收录，页面较稳定。"
+      },
+      {
+        name: "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）",
+        level: "司法解释",
+        applicable: "全国通用",
+        core: [
+          "整合既有劳动争议司法解释，是当前劳动争议实务中的基础司法解释之一。",
+          "对劳动争议受案范围、举证、程序衔接和部分实体争点具有解释作用。",
+          "竞业限制、工资、解除争议在司法裁判中仍会结合本解释理解。"
+        ],
+        highlights: "你要求保留的必备法源，适合与劳动合同法、仲裁法配套查看。",
+        link: "https://www.court.gov.cn/fabu-xiangqing-252171.html",
+        notes: "已改为你提供的最高人民法院官方链接。"
+      },
+      {
+        name: "广东省劳动人事争议处理办法（省政府令第316号）",
+        level: "省政府规章",
+        applicable: "广东全省，深圳适用",
+        core: [
+          "细化调解、仲裁受理、送达、先予执行和程序衔接规则。",
+          "是广东省内劳动人事争议处理的实操细则。",
+          "与国家办案规则共同构成深圳仲裁程序依据。"
+        ],
+        highlights: "广东全省办案细则，尤其适合查送达和程序问题。",
+        link: "http://www.gd.gov.cn/attachment/0/575/575914/145960.pdf",
+        notes: "按你提供的广东省政府 PDF 链接收录。"
+      },
+      {
+        name: "广东省高级人民法院关于审理劳动争议案件疑难问题的指导意见",
+        level: "省级裁判指引",
+        applicable: "广东司法裁判参考",
+        core: [
+          "对竞业限制补偿、违约金调整、解除条件等争议提供裁判口径。",
+          "对工资、解除、工伤等疑难问题亦有参考价值。",
+          "仲裁阶段通常也会参考其裁判思路。"
+        ],
+        highlights: "广东法院系统的重要参考性文件，适合处理疑难争点。",
+        link: "https://gdgy.gov.cn/xxgk/zcfg/qt/202105/t20210518_1271214.html",
+        notes: "按你提供的广东高院链接收录。"
+      },
+      {
+        name: "深圳经济特区和谐劳动关系促进条例",
+        level: "特区法规",
+        applicable: "深圳优先适用",
+        core: [
+          "深圳特色劳动法规，覆盖工资支付、劳动关系协调、争议预防等。",
+          "第 58 条明确劳动者胜诉的，律师费可由用人单位承担，最高不超过 5000 元。",
+          "第 20 条与竞业限制补偿、解除权存在衔接。"
+        ],
+        highlights: "深圳仲裁中非常关键的地方规则，尤其律师费承担条款是本地特色。",
+        link: "https://hrss.sz.gov.cn/xxgk/zcfgjjd/zcfg/ldgx/content/post_1998353.html",
+        notes: "已改为你提供的深圳人社局可打开入口。"
+      },
+      {
+        name: "深圳市、区劳动人事争议仲裁委员会管辖划分",
+        level: "规范性文件",
+        applicable: "深圳管辖确认",
+        core: [
+          "明确市、区劳动人事争议仲裁委员会之间的案件受理边界。",
+          "实操中常用于判断注册资本、主体类型对应的管辖机构。",
+          "立案前建议先对照该文件确认管辖。"
+        ],
+        highlights: "深圳立案前先查管辖，避免被退件或移送。",
+        link: "https://hrss.sz.gov.cn/zmhd/xfjc/zc/zcxz/content/post_12303184.html",
+        notes: "深圳人社局官方政策解释页面。"
+      },
+      {
+        name: "深圳市劳动人事争议仲裁办案指引",
+        level: "规范性文件",
+        applicable: "深圳仲裁实操",
+        core: [
+          "汇总深圳仲裁材料清单、立案流程、程序节点和常见文书要求。",
+          "对立案、补正、送达、开庭等实际操作最有帮助。",
+          "竞业限制、工资、解除类争议均可参考其举证与办案提示。"
+        ],
+        highlights: "深圳本地实操价值很高，建议和国家办案规则配套使用。",
+        link: "https://hrss.sz.gov.cn/gkmlpt/content/5/5529/post_5529637.html",
+        notes: "你提供的深圳仲裁办案指引链接已纳入。"
+      },
+      {
+        name: "职工带薪年休假条例",
+        level: "行政法规",
+        applicable: "年休假与补偿",
+        core: [
+          "确定职工带薪年休假制度。",
+          "未安排休假时应依法支付年休假工资报酬。",
+          "是年休假主张的基础上位法。"
+        ],
+        highlights: "年休假计算和是否享有休假资格的基础法规。",
+        link: "https://www.gov.cn/guoqing/2007-12/14/content_814118.htm",
+        notes: "改为你提供的 gov.cn 国情库链接。"
+      },
+      {
+        name: "工伤保险条例",
+        level: "行政法规",
+        applicable: "工伤待遇",
+        core: [
+          "规定工伤认定、停工留薪期、工伤待遇项目和支付主体。",
+          "是工伤待遇争议和停工留薪期工资的国家层面依据。",
+          "与《广东省工伤保险条例》共同使用。"
+        ],
+        highlights: "国家层面的工伤基础规则，地方规则通常在其框架内细化。",
+        link: "https://www.gov.cn/guoqing/2010-12/29/content_1825711.htm",
+        notes: "改为你提供的 gov.cn 链接。"
+      },
+      {
+        name: "广东省工伤保险条例",
+        level: "地方性法规",
+        applicable: "广东工伤待遇细化规则",
+        core: [
+          "明确停工留薪期内原工资福利待遇不变，由单位按月支付。",
+          "五级至十级伤残在解除或终止劳动关系时，用人单位支付一次性伤残就业补助金。",
+          "工伤相关工资基数按广东上年度职工平均工资设定上限和下限。"
+        ],
+        highlights: "本工具工伤待遇和停工留薪期工资测算直接参照该条例。",
+        link: "https://www.gd.gov.cn/zwgk/wjk/zcfgk/content/post_2523998.html",
+        notes: "保留广东省政府官方全文链接。"
+      },
+      {
+        name: "女职工劳动保护特别规定",
+        level: "行政法规",
+        applicable: "女职工特殊保护",
+        core: [
+          "明确孕期、产期、哺乳期特殊劳动保护规则。",
+          "涉及禁忌劳动范围、工资待遇与休假保障。",
+          "是三期女职工劳动争议的重要依据。"
+        ],
+        highlights: "如涉及三期女职工争议，需与劳动合同法一并审查。",
+        link: "https://www.gov.cn/guoqing/2012-04/28/content_2127291.htm",
+        notes: "中国政府网国情库入口。"
+      },
+      {
+        name: "最低工资规定",
+        level: "部门规章",
+        applicable: "最低工资与工资基数",
+        core: [
+          "规定最低工资标准的制定、调整和执行原则。",
+          "对工资支付底线和部分工资基数争议具有参考意义。",
+          "与深圳、广东具体最低工资标准通知配套适用。"
+        ],
+        highlights: "最低工资、加班费基数争议中的基础规则之一。",
+        link: "https://www.mohrss.gov.cn/SYrlzyshbzb/ztzl/gzgb/202103/t20210317_412062.html",
+        notes: "改为人社部官方页面。"
+      },
+      {
+        name: "广东省工资支付条例",
+        level: "地方性法规",
+        applicable: "广东工资支付争议",
+        core: [
+          "规范工资支付周期、扣减、拖欠责任与法律后果。",
+          "对拖欠工资、克扣工资、假期工资等争议具有直接指导意义。",
+          "深圳个案中可与《深圳市员工工资支付条例》一并参照。"
+        ],
+        highlights: "工资支付、拖欠责任与仲裁证据组织的重要依据。",
+        link: "https://hrss.gd.gov.cn/zwgk/xxgkml/bmwj/qtwj/gxxt/content/post_1296613.html",
+        notes: "改为你提供的广东人社官方链接。"
+      },
+      {
+        name: "深圳市员工工资支付条例",
+        level: "地方性法规",
+        applicable: "深圳工资支付与加班规则",
+        core: [
+          "明确平日、休息日、法定节假日加班工资支付标准。",
+          "明确月计薪天数按 21.75 天折算。",
+          "规范工资扣减、工资清单、最低工资和假期工资。"
+        ],
+        highlights: "深圳工资、加班费和工资支付类争议的核心地方规则。",
+        link: "https://www.sz.gov.cn/attachment/1/1437/1437154/11240660.pdf",
+        notes: "保留深圳市政府 PDF，作为加班工资和日工资折算依据。"
+      },
+      {
+        name: "深圳经济特区企业技术秘密保护条例",
+        level: "特区法规",
+        applicable: "深圳竞业限制特别规则",
+        core: [
+          "竞业限制协议应采用书面形式，明确主体、范围、期限、补偿和违约责任。",
+          "竞业限制最长不得超过 2 年。",
+          "竞业补偿按月支付，不得低于离职前 12 个月平均工资的 1/2；低于最低工资的按最低工资。"
+        ],
+        highlights: "深圳竞业限制最关键的特别法，重点看第 21-25 条、第 35 条。",
+        link: "https://www.sz.gov.cn/szsrmzfxxgk/zc/gz/content/post_9452753.html",
+        notes: "改为你提供的深圳市政府公开入口。"
+      }
+    ];
+
+    const competitionRules = [
+      {
+        title: "适用主体",
+        text: "竞业限制仅能适用于高级管理人员、高级技术人员和其他负有保密义务的人员。深圳仲裁中先看是否真实接触技术秘密、商业秘密或知识产权保密事项，再判断协议效力。",
+        basis: "《劳动合同法》第 23-24 条；《深圳经济特区企业技术秘密保护条例》第 21 条；《深圳经济特区和谐劳动关系促进条例》第 20 条"
+      },
+      {
+        title: "期限与限制范围",
+        text: "竞业限制的范围、地域和期限应与保密事项相适应。深圳和国家规则都要求竞业限制期限最长不超过 2 年，超过部分通常不被支持。",
+        basis: "《劳动合同法》第 24 条；《深圳经济特区企业技术秘密保护条例》第 22-23 条；《广东省高级人民法院关于审理劳动争议案件疑难问题的指导意见》"
+      },
+      {
+        title: "补偿标准",
+        text: "深圳特区规则优先：竞业补偿应按月支付，不得低于劳动者离职前 12 个月平均工资的 50%；低于深圳最低工资标准的，至少按最低工资标准支付。",
+        basis: "《深圳经济特区企业技术秘密保护条例》第 24 条；《深圳经济特区和谐劳动关系促进条例》第 20 条"
+      },
+      {
+        title: "未支付补偿的处理",
+        text: "用人单位离职后未按月支付竞业补偿的，劳动者可以催告其一次性支付；逾期仍不支付的，可以解除竞业限制协议。页面计算中按“应付月数 - 已付月数”测算待付补偿。",
+        basis: "《深圳经济特区企业技术秘密保护条例》第 25 条；《深圳经济特区和谐劳动关系促进条例》第 20 条"
+      },
+      {
+        title: "违约金与调整",
+        text: "劳动者违反有效竞业协议时，用人单位可请求违约金并要求继续履行或停止违约；但违约金明显过高或过低时，仲裁和法院可结合补偿标准、保密事项价值、实际损失和履行情况予以调整。",
+        basis: "《劳动合同法》第 90 条；《深圳经济特区企业技术秘密保护条例》第 35 条；《广东省高级人民法院关于审理劳动争议案件疑难问题的指导意见》"
+      },
+      {
+        title: "程序与举证",
+        text: "竞业限制争议首先适用劳动仲裁程序规则。深圳仲裁实操中通常要求提交竞业协议、岗位职责、涉密证据、补偿支付记录、违约事实和损失证明。",
+        basis: "《劳动人事争议仲裁办案规则》；《深圳市劳动人事争议仲裁办案指引》"
+      }
+    ];
+
+    const causes = [
+      {
+        id: "unsignedContract",
+        name: "未签劳动合同二倍工资",
+        formula: "月工资 × 未签月数（最多 11 个月）",
+        basis: "《劳动合同法》第 82 条；《劳动争议解释（二）》第 6 条",
+        note: "超过 1 个月不满 1 年未签书面合同可主张。"
+      },
+      {
+        id: "illegalTermination",
+        name: "违法解除劳动合同赔偿金（2N）",
+        formula: "2 × 经济补偿 N",
+        basis: "《劳动合同法》第 47 条、第 87 条",
+        note: "经济补偿部分适用高工资封顶和 12 年上限规则。"
+      },
+      {
+        id: "lawfulTermination",
+        name: "合法解除经济补偿金（N / N+1）",
+        formula: "N，或 N + 1 个月工资（代通知金）",
+        basis: "《劳动合同法》第 40 条、第 46 条、第 47 条",
+        note: "页面可切换 N 或 N+1。"
+      },
+      {
+        id: "weekdayOvertime",
+        name: "加班费差额",
+        formula: "月工资 ÷ 21.75 ÷ 8 × 小时 × 1.5/2/3",
+        basis: "《劳动法》第 44 条；《深圳市员工工资支付条例》第 17-18 条",
+        note: "深圳明确月计薪天数为 21.75 天。"
+      },
+      {
+        id: "annualLeave",
+        name: "未休年休假工资",
+        formula: "月工资 ÷ 21.75 × 未休天数 × 200%",
+        basis: "《职工带薪年休假条例》；《企业职工带薪年休假实施办法》第 10-11 条",
+        note: "此处按仲裁实务中常见的追加主张 200% 差额测算。"
+      },
+      {
+        id: "stopWork",
+        name: "停工留薪期工资",
+        formula: "月工资 × 停工留薪期月数",
+        basis: "《广东省工伤保险条例》第 25 条",
+        note: "停工留薪期内原工资福利待遇不变，由单位按月支付。"
+      },
+      {
+        id: "nonCompComp",
+        name: "竞业限制补偿金",
+        formula: "月工资 × 50% × 未支付竞业月数",
+        basis: "《深圳经济特区企业技术秘密保护条例》第 24-25 条",
+        note: "深圳特区明确最低补偿标准为 50%。"
+      },
+      {
+        id: "nonCompPenalty",
+        name: "竞业限制违约金争议",
+        formula: "按约定违约金金额输入，是否调整由仲裁酌定",
+        basis: "《劳动争议解释（二）》第 15 条；《深圳经济特区企业技术秘密保护条例》第 35 条",
+        note: "本工具对争议金额做展示，不替代裁量判断。"
+      },
+      {
+        id: "arrears",
+        name: "克扣/拖欠工资",
+        formula: "按实际拖欠金额",
+        basis: "《劳动法》第 50 条；《劳动争议调解仲裁法》第 27 条",
+        note: "拖欠工资在劳动关系存续期间申请仲裁不受 1 年时效限制。"
+      },
+      {
+        id: "workInjury",
+        name: "工伤待遇",
+        formula: "一次性伤残就业补助金 + 其他工伤待遇补录",
+        basis: "《广东省工伤保险条例》第 31-33 条",
+        note: "页面默认计算用人单位承担的一次性伤残就业补助金，可叠加手动录入其他待遇。"
+      },
+      {
+        id: "illegalProbation",
+        name: "试用期违法约定赔偿",
+        formula: "试用期满月工资 × 违法试用期月数",
+        basis: "《劳动合同法》第 19 条、第 83 条",
+        note: "违法约定的试用期已经履行时适用。"
+      },
+      {
+        id: "highTemp",
+        name: "高温津贴",
+        formula: "300 元/月 × 发放月数",
+        basis: "《广东省高温天气劳动保护办法》；粤人社规〔2021〕9 号",
+        note: "广东现行标准为 300 元/月、13.8 元/日。"
+      }
+    ];
+
+    const workInjuryEmploymentMultipliers = {
+      5: 50,
+      6: 40,
+      7: 25,
+      8: 15,
+      9: 8,
+      10: 4
+    };
+
+    const sourceCatalog = [
+      { name: "中华人民共和国劳动争议调解仲裁法", link: "http://www.npc.gov.cn/c2986/c4488/201905/t20190523_48437.html" },
+      { name: "中华人民共和国劳动法", link: "https://www.gov.cn/guoqing/2018-12/29/content_5353067.htm" },
+      { name: "中华人民共和国劳动合同法", link: "https://www.gov.cn/guoqing/2018-12/29/content_5353068.htm" },
+      { name: "中华人民共和国劳动合同法实施条例", link: "https://www.gov.cn/guoqing/2008-09/18/content_1089531.htm" },
+      { name: "劳动人事争议仲裁办案规则（人社部令第33号）", link: "https://www.gov.cn/zhengce/2022-08/31/content_5711323.htm" },
+      { name: "广东省劳动人事争议处理办法（省政府令第316号）", link: "http://www.gd.gov.cn/attachment/0/575/575914/145960.pdf" },
+      { name: "广东省高级人民法院关于审理劳动争议案件疑难问题的指导意见", link: "https://gdgy.gov.cn/xxgk/zcfg/qt/202105/t20210518_1271214.html" },
+      { name: "深圳经济特区和谐劳动关系促进条例", link: "https://hrss.sz.gov.cn/xxgk/zcfgjjd/zcfg/ldgx/content/post_1998353.html" },
+      { name: "深圳市、区劳动人事争议仲裁委员会管辖划分", link: "https://hrss.sz.gov.cn/zmhd/xfjc/zc/zcxz/content/post_12303184.html" },
+      { name: "深圳市劳动人事争议仲裁办案指引", link: "https://hrss.sz.gov.cn/gkmlpt/content/5/5529/post_5529637.html" },
+      { name: "职工带薪年休假条例", link: "https://www.gov.cn/guoqing/2007-12/14/content_814118.htm" },
+      { name: "工伤保险条例", link: "https://www.gov.cn/guoqing/2010-12/29/content_1825711.htm" },
+      { name: "女职工劳动保护特别规定", link: "https://www.gov.cn/guoqing/2012-04/28/content_2127291.htm" },
+      { name: "最低工资规定", link: "https://www.mohrss.gov.cn/SYrlzyshbzb/ztzl/gzgb/202103/t20210317_412062.html" },
+      { name: "广东省工资支付条例", link: "https://hrss.gd.gov.cn/zwgk/xxgkml/bmwj/qtwj/gxxt/content/post_1296613.html" },
+      { name: "深圳经济特区企业技术秘密保护条例", link: "https://www.sz.gov.cn/szsrmzfxxgk/zc/gz/content/post_9452753.html" },
+      { name: "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）", link: "https://www.court.gov.cn/fabu-xiangqing-252171.html" },
+      { name: "广东省技术秘密保护条例", link: "https://amr.sz.gov.cn/xxgk/zcwj/scjgfg/gpjzgl/gpjyfg/content/post_11726393.html" },
+      { name: "反不正当竞争法", link: "https://www.gov.cn/guoqing/2019-04/24/content_5385767.htm" },
+      { name: "深圳劳动争议调解仲裁服务平台", link: "https://hrsspub.sh.gov.cn/szldzc/login" },
+      { name: "深圳仲裁委官方入口", link: "https://hrss.sz.gov.cn/zmhd/xfjc/zc/zcxz/" },
+      { name: "广东省最低工资标准调整通知（2025-03-01 起）", link: "https://www.gd.gov.cn/zzzq/zxzc/content/post_4668044.html" },
+      { name: "深圳市最低工资标准通知（2025-02-24 发布）", link: "https://hrss.sz.gov.cn/tzgg/content/post_12014783.html" },
+      { name: "广东高温津贴调整通知", link: "https://hrss.gd.gov.cn/zcfg/zcfgk/content/post_3300846.html" },
+      { name: "深圳 2024 年城镇单位就业人员年平均工资", link: "https://tjj.sz.gov.cn/szstjjwzgkml/szstjjwzgkml/sjfb/tjgb/content/post_12561966.html" },
+      { name: "广东 2024 年城镇单位就业人员年平均工资", link: "https://stats.gd.gov.cn/tjkx185/content/post_4730845.html" }
+    ];
+
+    const themeToggle = document.getElementById("themeToggle");
+    const htmlEl = document.documentElement;
+    const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+    const calcInputNodes = Array.from(document.querySelectorAll(".calc-input"));
+    const conditionalFields = Array.from(document.querySelectorAll(".js-conditional"));
+    const resultList = document.getElementById("resultList");
+    const lawSearchInput = document.getElementById("lawSearchInput");
+    const lawSearchResults = document.getElementById("lawSearchResults");
+
+    function currency(value) {
+      return new Intl.NumberFormat("zh-CN", {
+        style: "currency",
+        currency: "CNY",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(Number.isFinite(value) ? value : 0);
+    }
+
+    function number(value, digits = 2) {
+      return new Intl.NumberFormat("zh-CN", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(Number.isFinite(value) ? value : 0);
+    }
+
+    function toNumber(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function selectedCauseIds() {
+      return Array.from(document.querySelectorAll(".case-check input:checked")).map((node) => node.value);
+    }
+
+    function getRadioValue(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : "";
+    }
+
+    function parseMonth(monthString) {
+      if (!monthString || !monthString.includes("-")) {
+        return null;
+      }
+      const [year, month] = monthString.split("-").map(Number);
+      if (!year || !month) {
+        return null;
+      }
+      return { year, month };
+    }
+
+    function getServiceMonths(entryMonth, exitMonth) {
+      const start = parseMonth(entryMonth);
+      const end = parseMonth(exitMonth);
+      if (!start || !end) {
+        return 0;
+      }
+      const diff = (end.year - start.year) * 12 + (end.month - start.month) + 1;
+      return diff > 0 ? diff : 0;
+    }
+
+    function getLegalN(serviceMonths) {
+      if (serviceMonths <= 0) {
+        return 0;
+      }
+      const wholeYears = Math.floor(serviceMonths / 12);
+      const restMonths = serviceMonths % 12;
+      if (restMonths === 0) {
+        return wholeYears;
+      }
+      return wholeYears + (restMonths < 6 ? 0.5 : 1);
+    }
+
+    function renderLawCards(data) {
+      const container = document.getElementById("lawsContainer");
+      container.innerHTML = data.map((law, index) => `
+        <article class="law-card ${index === 0 ? "open" : ""}">
+          <button class="law-toggle" type="button" aria-expanded="${index === 0 ? "true" : "false"}">
+            <div>
+              <h3>${law.name}</h3>
+              <div class="law-meta">
+                <span>${law.level}</span>
+                <span>•</span>
+                <span>${law.applicable}</span>
+              </div>
+            </div>
+            <div class="arrow">⌄</div>
+          </button>
+          <div class="law-body" style="${index === 0 ? "max-height: 420px;" : ""}">
+            <div class="law-body-inner">
+              <div><strong>核心条款：</strong>${law.core.join("；")}</div>
+              <div style="margin-top:10px;"><strong>重点提示：</strong>${law.highlights}</div>
+              <div style="margin-top:10px;"><strong>来源说明：</strong>${law.notes}</div>
+              <div class="law-links">
+                <a class="law-link" href="${law.link}" target="_blank" rel="noreferrer">查看官方链接</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      container.querySelectorAll(".law-card").forEach((card) => {
+        const button = card.querySelector(".law-toggle");
+        const body = card.querySelector(".law-body");
+        button.addEventListener("click", () => {
+          const open = card.classList.toggle("open");
+          button.setAttribute("aria-expanded", String(open));
+          body.style.maxHeight = open ? `${body.scrollHeight}px` : "0px";
+        });
+      });
+    }
+
+    function buildLawSearchIndex() {
+      const lawMap = new Map();
+      laws.forEach((law) => {
+        lawMap.set(law.name, {
+          name: law.name,
+          level: law.level,
+          applicable: law.applicable,
+          summary: law.highlights,
+          detail: law.core.join("；"),
+          notes: law.notes,
+          link: law.link,
+          tags: [law.name, law.level, law.applicable, law.highlights, law.notes, ...law.core].join(" ").toLowerCase()
+        });
+      });
+
+      sourceCatalog.forEach((item) => {
+        if (lawMap.has(item.name)) {
+          return;
+        }
+        lawMap.set(item.name, {
+          name: item.name,
+          level: "官方来源",
+          applicable: "法规/办案资料",
+          summary: "来自官方站点的法规或办案入口，可直接打开查看原文或下载文件。",
+          detail: item.name,
+          notes: "如该文件在正文模块未展开展示，仍可在此直接打开官方链接。",
+          link: item.link,
+          tags: `${item.name} 官方来源 劳动 法规 仲裁 深圳 广东 全国`.toLowerCase()
+        });
+      });
+
+      return Array.from(lawMap.values());
+    }
+
+    function renderLawSearchResults(query = "") {
+      const keyword = query.trim().toLowerCase();
+      if (!keyword) {
+        lawSearchResults.innerHTML = `
+          <div class="search-empty">
+            试试这些关键词：<strong>竞业限制</strong>、<strong>劳动合同</strong>、<strong>律师费</strong>、<strong>管辖</strong>、<strong>年休假</strong>、<strong>工伤</strong>、<strong>高温津贴</strong>。
+          </div>
+        `;
+        renderLawCards(laws);
+        return;
+      }
+
+      const index = buildLawSearchIndex();
+      const matched = index
+        .map((item) => {
+          const starts = item.name.toLowerCase().includes(keyword) ? 2 : 0;
+          const textHit = item.tags.includes(keyword) ? 1 : 0;
+          return { ...item, score: starts + textHit };
+        })
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score || a.name.length - b.name.length)
+        .slice(0, 12);
+
+      if (!matched.length) {
+        lawSearchResults.innerHTML = `
+          <div class="search-empty">
+            没有找到与 “${query}” 匹配的法规。可以换用更短的关键词，例如“竞业”“工资”“解除”“律师费”“工伤”。
+          </div>
+        `;
+        renderLawCards(laws);
+        return;
+      }
+
+      lawSearchResults.innerHTML = matched.map((item) => `
+        <article class="search-result-item">
+          <h3>${item.name}</h3>
+          <div class="search-result-meta">
+            <span>${item.level}</span>
+            <span>•</span>
+            <span>${item.applicable}</span>
+          </div>
+          <div class="search-result-body">
+            <div><strong style="color:var(--text);">核心说明：</strong>${item.summary}</div>
+            <div style="margin-top:8px;"><strong style="color:var(--text);">补充：</strong>${item.detail}</div>
+          </div>
+          <div class="law-links">
+            <a class="law-link" href="${item.link}" target="_blank" rel="noreferrer">打开官方链接</a>
+          </div>
+        </article>
+      `).join("");
+
+      const matchedLawNames = new Set(matched.map((item) => item.name));
+      const visibleLaws = laws.filter((law) => matchedLawNames.has(law.name));
+      renderLawCards(visibleLaws.length ? visibleLaws : laws);
+    }
+
+    function renderLaws() {
+      renderLawSearchResults("");
+    }
+
+    function renderCompetition() {
+      document.getElementById("competitionRules").innerHTML = competitionRules.map((item) => `
+        <div class="rule-box">
+          <h3>${item.title}</h3>
+          <p>${item.text}</p>
+          <div class="basis">${item.basis}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildCaseTag(id, name) {
+      return `
+        <label class="case-check">
+          <input type="checkbox" value="${id}">
+          <span>${name}</span>
+        </label>
+      `;
+    }
+
+    function renderCases() {
+      const tagsHtml = causes.map((cause) => buildCaseTag(cause.id, cause.name)).join("");
+      document.getElementById("caseSelector").innerHTML = tagsHtml;
+      document.getElementById("calcCases").innerHTML = tagsHtml;
+      document.getElementById("causeGuide").innerHTML = causes.map((cause) => `
+        <article class="cause-card">
+          <h3>${cause.name}</h3>
+          <p>${cause.note}</p>
+          <div class="formula">${cause.formula}</div>
+          <div class="basis">${cause.basis}</div>
+        </article>
+      `).join("");
+
+      const allCaseInputs = Array.from(document.querySelectorAll(".case-check input"));
+      allCaseInputs.forEach((input) => {
+        input.addEventListener("change", () => {
+          syncCaseSelections(input.value, input.checked);
+          toggleConditionalFields();
+          calculate();
+        });
+      });
+    }
+
+    function syncCaseSelections(value, checked) {
+      document.querySelectorAll(`.case-check input[value="${value}"]`).forEach((node) => {
+        node.checked = checked;
+      });
+    }
+
+    function toggleConditionalFields() {
+      const selected = new Set(selectedCauseIds());
+      conditionalFields.forEach((field) => {
+        const showFor = field.dataset.showFor.split(/\s+/);
+        const shouldShow = showFor.some((id) => selected.has(id));
+        field.classList.toggle("hidden", !shouldShow);
+      });
+    }
+
+    function calculate() {
+      const avgMonthlyWage = toNumber(document.getElementById("avgMonthlyWage").value);
+      const entryMonth = document.getElementById("entryMonth").value;
+      const exitMonth = document.getElementById("exitMonth").value;
+      const serviceMonths = getServiceMonths(entryMonth, exitMonth);
+      const serviceYearsApprox = serviceMonths / 12;
+      const legalNYearsRaw = getLegalN(serviceMonths);
+      const szAvgMonthlyWage = toNumber(document.getElementById("szAvgMonthlyWage").value);
+      const gdAvgMonthlyWage = toNumber(document.getElementById("gdAvgMonthlyWage").value);
+      const payInLieu = getRadioValue("payInLieu") === "yes";
+
+      const economicCapBase = szAvgMonthlyWage * 3;
+      const economicBaseIsCapped = avgMonthlyWage > economicCapBase && economicCapBase > 0;
+      const economicCompBase = economicBaseIsCapped ? economicCapBase : avgMonthlyWage;
+      const legalNYearsCapped = economicBaseIsCapped ? Math.min(legalNYearsRaw, 12) : legalNYearsRaw;
+      const economicCompN = economicCompBase * legalNYearsCapped;
+      const illegalTermination = economicCompN * 2;
+      const lawfulTermination = economicCompN + (payInLieu ? avgMonthlyWage : 0);
+
+      const unsignedMonths = Math.min(11, Math.max(0, toNumber(document.getElementById("unsignedMonths").value)));
+      const unsignedDoubleWage = avgMonthlyWage * unsignedMonths;
+
+      const annualLeaveDays = Math.max(0, toNumber(document.getElementById("annualLeaveDays").value));
+      const annualLeavePay = avgMonthlyWage / 21.75 * annualLeaveDays * 2;
+
+      const weekdayHours = Math.max(0, toNumber(document.getElementById("weekdayHours").value));
+      const restdayHours = Math.max(0, toNumber(document.getElementById("restdayHours").value));
+      const holidayHours = Math.max(0, toNumber(document.getElementById("holidayHours").value));
+      const hourlyWage = avgMonthlyWage / 21.75 / 8;
+      const overtimePay = hourlyWage * weekdayHours * 1.5 + hourlyWage * restdayHours * 2 + hourlyWage * holidayHours * 3;
+
+      const stopWorkMonths = Math.max(0, toNumber(document.getElementById("stopWorkMonths").value));
+      const stopWorkPay = avgMonthlyWage * stopWorkMonths;
+
+      const nonCompSigned = getRadioValue("nonCompSigned") !== "no";
+      const nonCompMonths = Math.min(24, Math.max(0, toNumber(document.getElementById("nonCompMonths").value)));
+      const nonCompPaidMonths = Math.min(24, Math.max(0, toNumber(document.getElementById("nonCompPaidMonths").value)));
+      const nonCompPendingMonths = Math.max(0, nonCompMonths - nonCompPaidMonths);
+      const nonCompensation = nonCompSigned ? avgMonthlyWage * 0.5 * nonCompPendingMonths : 0;
+      const nonCompPenaltyAmount = Math.max(0, toNumber(document.getElementById("nonCompPenaltyAmount").value));
+
+      const arrearsAmount = Math.max(0, toNumber(document.getElementById("arrearsAmount").value));
+      const illegalProbationMonths = Math.max(0, toNumber(document.getElementById("illegalProbationMonths").value));
+      const probationBaseWage = Math.max(0, toNumber(document.getElementById("probationBaseWage").value));
+      const illegalProbationPay = probationBaseWage * illegalProbationMonths;
+
+      const highTempMonths = Math.min(5, Math.max(0, toNumber(document.getElementById("highTempMonths").value)));
+      const highTempPay = 300 * highTempMonths;
+
+      const injuryGrade = document.getElementById("injuryGrade").value;
+      const injuryRelationEnded = getRadioValue("injuryRelationEnded") !== "no";
+      const workInjuryManualAmount = Math.max(0, toNumber(document.getElementById("workInjuryManualAmount").value));
+      const injuryBaseFloor = gdAvgMonthlyWage * 0.6;
+      const injuryBaseCap = gdAvgMonthlyWage * 3;
+      let workInjuryBase = avgMonthlyWage;
+      if (gdAvgMonthlyWage > 0) {
+        workInjuryBase = Math.max(injuryBaseFloor, Math.min(avgMonthlyWage, injuryBaseCap));
+      }
+      const workInjuryEmployment = injuryGrade && injuryRelationEnded
+        ? workInjuryBase * (workInjuryEmploymentMultipliers[injuryGrade] || 0)
+        : 0;
+      const workInjuryTotal = workInjuryEmployment + workInjuryManualAmount;
+
+      document.getElementById("serviceYears").value = serviceMonths
+        ? `${serviceMonths} 个月（约 ${number(serviceYearsApprox)} 年；N 口径 ${number(legalNYearsRaw)}）`
+        : "-";
+
+      document.getElementById("summaryN").textContent = currency(economicCompN);
+      document.getElementById("summaryNMeta").textContent = economicBaseIsCapped
+        ? `基数按 ${currency(economicCapBase)} 封顶，年限按 ${number(legalNYearsCapped)} 个月工资计`
+        : `基数 ${currency(economicCompBase)} × ${number(legalNYearsCapped)} 个月工资`;
+      document.getElementById("summary2N").textContent = currency(illegalTermination);
+      document.getElementById("summaryDouble").textContent = currency(unsignedDoubleWage);
+      document.getElementById("summaryNonComp").textContent = currency(nonCompensation);
+
+      const selected = new Set(selectedCauseIds());
+      const resultItems = [];
+
+      function pushResult(condition, payload) {
+        if (condition && payload.amount > 0) {
+          resultItems.push(payload);
+        }
+      }
+
+      pushResult(selected.has("illegalTermination"), {
+        title: "违法解除劳动合同赔偿金（2N）",
+        amount: illegalTermination,
+        formula: `2 × ${currency(economicCompN)}`,
+        basis: "《劳动合同法》第 47 条、第 87 条",
+        remark: economicBaseIsCapped
+          ? `高工资情形默认按深圳参考月均工资 3 倍封顶，即 ${currency(economicCapBase)}；补偿年限上限 12 年。`
+          : "按工作年限折算 N 后再乘以 2。"
+      });
+
+      pushResult(selected.has("lawfulTermination"), {
+        title: `合法解除经济补偿金（${payInLieu ? "N+1" : "N"}）`,
+        amount: lawfulTermination,
+        formula: payInLieu
+          ? `${currency(economicCompN)} + 1 个月工资 ${currency(avgMonthlyWage)}`
+          : `${currency(economicCompBase)} × ${number(legalNYearsCapped)}`,
+        basis: "《劳动合同法》第 40 条、第 46 条、第 47 条",
+        remark: payInLieu ? "已包含代通知金 1 个月工资。" : "按 N 计算，不含代通知金。"
+      });
+
+      pushResult(selected.has("unsignedContract"), {
+        title: "未签劳动合同二倍工资",
+        amount: unsignedDoubleWage,
+        formula: `${currency(avgMonthlyWage)} × ${unsignedMonths} 个月`,
+        basis: "《劳动合同法》第 82 条；《劳动争议解释（二）》第 6 条",
+        remark: "页面按用户输入的未签月数估算，法定上限 11 个月。"
+      });
+
+      pushResult(selected.has("weekdayOvertime"), {
+        title: "加班费差额",
+        amount: overtimePay,
+        formula: `时薪 ${currency(hourlyWage)} × (平日 ${weekdayHours}h×1.5 + 休息日 ${restdayHours}h×2 + 法定节假日 ${holidayHours}h×3)`,
+        basis: "《劳动法》第 44 条；《深圳市员工工资支付条例》第 17-18 条",
+        remark: "深圳按 21.75 天折算日工资。"
+      });
+
+      pushResult(selected.has("annualLeave"), {
+        title: "未休年休假工资",
+        amount: annualLeavePay,
+        formula: `${currency(avgMonthlyWage)} ÷ 21.75 × ${annualLeaveDays} 天 × 200%`,
+        basis: "《职工带薪年休假条例》；《企业职工带薪年休假实施办法》第 10-11 条",
+        remark: "按常见仲裁实务中的 200% 差额口径估算。"
+      });
+
+      pushResult(selected.has("stopWork"), {
+        title: "停工留薪期工资",
+        amount: stopWorkPay,
+        formula: `${currency(avgMonthlyWage)} × ${number(stopWorkMonths)} 个月`,
+        basis: "《广东省工伤保险条例》第 25 条",
+        remark: "停工留薪期内原工资福利待遇不变，由单位按月支付。"
+      });
+
+      pushResult(selected.has("nonCompComp"), {
+        title: "竞业限制补偿金",
+        amount: nonCompensation,
+        formula: `${currency(avgMonthlyWage)} × 50% × ${nonCompPendingMonths} 个月`,
+        basis: "《深圳经济特区企业技术秘密保护条例》第 24-25 条",
+        remark: nonCompSigned
+          ? `总竞业月数 ${nonCompMonths}，已支付 ${nonCompPaidMonths}，未支付 ${nonCompPendingMonths}。`
+          : "当前选择为未签竞业协议，因此无法生成竞业补偿主张。"
+      });
+
+      pushResult(selected.has("nonCompPenalty"), {
+        title: "竞业限制违约金争议金额",
+        amount: nonCompPenaltyAmount,
+        formula: `按约定违约金 ${currency(nonCompPenaltyAmount)} 展示`,
+        basis: "《劳动争议解释（二）》第 15 条；《深圳经济特区企业技术秘密保护条例》第 35 条",
+        remark: "是否调减、返还补偿及合理比例需结合仲裁审查。"
+      });
+
+      pushResult(selected.has("arrears"), {
+        title: "克扣/拖欠工资",
+        amount: arrearsAmount,
+        formula: `按实际金额 ${currency(arrearsAmount)}`,
+        basis: "《劳动法》第 50 条；《劳动争议调解仲裁法》第 27 条",
+        remark: "拖欠工资争议在劳动关系存续期间申请仲裁不受 1 年时效限制。"
+      });
+
+      pushResult(selected.has("workInjury"), {
+        title: "工伤待遇",
+        amount: workInjuryTotal,
+        formula: `${injuryGrade ? `一次性伤残就业补助金 ${currency(workInjuryEmployment)}` : "一次性伤残就业补助金 0"}${workInjuryManualAmount ? ` + 其他工伤待遇 ${currency(workInjuryManualAmount)}` : ""}`,
+        basis: "《广东省工伤保险条例》第 31-33 条",
+        remark: injuryGrade
+          ? `按 ${injuryGrade} 级伤残计算；${injuryRelationEnded ? "已按解除/终止劳动关系口径计入一次性伤残就业补助金。" : "未解除劳动关系，不计一次性伤残就业补助金。"}`
+          : "未选择伤残等级时，仅统计手动补录部分。"
+      });
+
+      pushResult(selected.has("illegalProbation"), {
+        title: "试用期违法约定赔偿",
+        amount: illegalProbationPay,
+        formula: `${currency(probationBaseWage)} × ${number(illegalProbationMonths)} 个月`,
+        basis: "《劳动合同法》第 83 条",
+        remark: "依法按试用期满月工资标准计算。"
+      });
+
+      pushResult(selected.has("highTemp"), {
+        title: "高温津贴",
+        amount: highTempPay,
+        formula: `300 元/月 × ${highTempMonths} 个月`,
+        basis: "粤人社规〔2021〕9 号；《广东省高温天气劳动保护办法》",
+        remark: "广东现行标准为每月 300 元，通常适用于每年 6-10 月。"
+      });
+
+      const total = resultItems.reduce((sum, item) => sum + item.amount, 0);
+      document.getElementById("grandTotal").textContent = currency(total);
+      document.getElementById("grandTotalNote").textContent = resultItems.length
+        ? `共计 ${resultItems.length} 个已勾选项目纳入汇总。`
+        : "尚未形成可计入汇总的项目。";
+
+      resultList.innerHTML = resultItems.length
+        ? resultItems.map((item) => `
+            <article class="result-item">
+              <div class="result-item-head">
+                <div>
+                  <h4>${item.title}</h4>
+                </div>
+                <div class="amount">${currency(item.amount)}</div>
+              </div>
+              <div class="result-meta">
+                <div><strong>计算依据：</strong>${item.basis}</div>
+                <div><strong>计算公式：</strong>${item.formula}</div>
+                <div><strong>备注：</strong>${item.remark}</div>
+              </div>
+            </article>
+          `).join("")
+        : `<div class="result-item"><div class="result-meta">请先勾选案由并填写数据，结果会在这里生成。</div></div>`;
+
+      const quickParts = [];
+      if (selected.has("illegalTermination") && illegalTermination > 0) quickParts.push(`违法解除约 ${currency(illegalTermination)}`);
+      if (selected.has("lawfulTermination") && lawfulTermination > 0) quickParts.push(`合法解除补偿约 ${currency(lawfulTermination)}`);
+      if (selected.has("unsignedContract") && unsignedDoubleWage > 0) quickParts.push(`未签书面合同二倍工资约 ${currency(unsignedDoubleWage)}`);
+      if (selected.has("nonCompComp") && nonCompensation > 0) quickParts.push(`竞业补偿约 ${currency(nonCompensation)}`);
+      if (selected.has("weekdayOvertime") && overtimePay > 0) quickParts.push(`加班费约 ${currency(overtimePay)}`);
+      if (selected.has("annualLeave") && annualLeavePay > 0) quickParts.push(`年休假工资约 ${currency(annualLeavePay)}`);
+      if (selected.has("highTemp") && highTempPay > 0) quickParts.push(`高温津贴约 ${currency(highTempPay)}`);
+      if (selected.has("stopWork") && stopWorkPay > 0) quickParts.push(`停工留薪期工资约 ${currency(stopWorkPay)}`);
+      if (selected.has("workInjury") && workInjuryTotal > 0) quickParts.push(`工伤待遇约 ${currency(workInjuryTotal)}`);
+      document.getElementById("quickNarrative").textContent = quickParts.length
+        ? `${quickParts.join("；")}。当前合计 ${currency(total)}。`
+        : "请选择案由并填写数据，右侧会自动更新总额和明细。";
+
+      const noticeParts = [];
+      if (economicBaseIsCapped) {
+        noticeParts.push(`经济补偿和 2N 默认参考深圳月均工资 3 倍封顶，即 ${currency(economicCapBase)}，并按高工资劳动者补偿年限最多 12 年处理。`);
+      }
+      if (injuryGrade && gdAvgMonthlyWage > 0) {
+        noticeParts.push(`工伤一次性伤残就业补助金默认用输入工资近似“解除/终止前平均月缴费工资”，并按广东上年度平均工资 300% 上限、60% 下限校正。`);
+      }
+      if (selected.has("nonCompPenalty") && nonCompPenaltyAmount > 0) {
+        noticeParts.push("竞业违约金项目仅展示争议金额，不代表最终支持数额。");
+      }
+      document.getElementById("calculationNotice").textContent = noticeParts.length
+        ? noticeParts.join(" ")
+        : "本工具按现行公开法规做估算。经济补偿高工资封顶、工伤工资基数、加班事实认定、竞业违约金调减幅度等，仲裁中仍需结合证据、工资构成和当地最新办案口径具体判断。";
+
+      window.latestSummaryText = [
+        "深圳劳动仲裁赔偿测算摘要",
+        `工作年限：${serviceMonths ? `${serviceMonths} 个月（N 口径 ${number(legalNYearsRaw)}）` : "-"}`,
+        `月平均工资：${currency(avgMonthlyWage)}`,
+        `经济补偿 N：${currency(economicCompN)}`,
+        `违法解除 2N：${currency(illegalTermination)}`,
+        `总可主张金额：${currency(total)}`,
+        resultItems.length ? "项目明细：" : "项目明细：暂无",
+        ...resultItems.map((item) => `- ${item.title}：${currency(item.amount)}；依据：${item.basis}`)
+      ].join("\n");
+    }
+
+    function renderSources() {
+      document.getElementById("sourceList").innerHTML = sourceCatalog.map((item) => `
+        <div class="source-item">
+          <strong>${item.name}</strong>
+          <a class="law-link" href="${item.link}" target="_blank" rel="noreferrer">打开官方来源</a>
+        </div>
+      `).join("");
+    }
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute("data-theme", theme);
+      localStorage.setItem("sz-labor-theme", theme);
+      themeToggle.textContent = theme === "dark" ? "切换浅色" : "切换深色";
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("sz-labor-theme");
+      applyTheme(saved === "dark" ? "dark" : "light");
+    }
+
+    function initNavHighlight() {
+      const sections = Array.from(document.querySelectorAll("main section[id]"));
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            return;
+          }
+          const id = entry.target.getAttribute("id");
+          navLinks.forEach((link) => {
+            link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+          });
+        });
+      }, { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 });
+
+      sections.forEach((section) => observer.observe(section));
+    }
+
+    renderLaws();
+    renderCompetition();
+    renderCases();
+    renderSources();
+    initTheme();
+    initNavHighlight();
+    toggleConditionalFields();
+    calculate();
+
+    calcInputNodes.forEach((node) => {
+      node.addEventListener("input", calculate);
+      node.addEventListener("change", calculate);
+    });
+
+    themeToggle.addEventListener("click", () => {
+      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    document.getElementById("scrollToCalc").addEventListener("click", () => {
+      document.getElementById("calculator").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    lawSearchInput.addEventListener("input", (event) => {
+      renderLawSearchResults(event.target.value);
+    });
+
+    document.getElementById("clearLawSearch").addEventListener("click", () => {
+      lawSearchInput.value = "";
+      renderLawSearchResults("");
+      lawSearchInput.focus();
+    });
+
+    document.getElementById("copySummary").addEventListener("click", async () => {
+      const text = window.latestSummaryText || "暂无测算结果";
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = document.getElementById("copySummary").textContent;
+        document.getElementById("copySummary").textContent = "已复制";
+        setTimeout(() => {
+          document.getElementById("copySummary").textContent = original;
+        }, 1400);
+      } catch (error) {
+        alert("浏览器未允许复制，请手动选择结果文本。");
+      }
+    });
+  </script>
+</body>
+</html>
